@@ -73,6 +73,10 @@ public class UserInterface {
                     processRemoveVehicleRequest();
                     break;
 
+                case 10:
+                    processSellLeaseVehicleRequest();
+                    break;
+
                 case 99:
                     running = false;
                     break;
@@ -81,11 +85,6 @@ public class UserInterface {
                     System.out.println("Invalid command.");
             }
         }
-
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Press Enter to continue..");
-
-        scanner.nextLine();
     }
 
     public void processGetByPriceRequest() {
@@ -94,18 +93,15 @@ public class UserInterface {
         System.out.print("Enter maximum price: ");
         double max = scanner.nextDouble();
         scanner.nextLine();
-        List<Vehicle> results = dealership.getVehiclesByPrice(min, max);
-        if (results.isEmpty()) {
+        List<Vehicle> results = dealership.getVehiclesByPrice((int)min, (int)max);
+        if (results == null || results.isEmpty()) {
             System.out.println("No vehicles found.");
         } else {
             for (Vehicle vehicle : results) {
                 System.out.println(vehicle.getDetails());
             }
         }
-
-        Scanner scanner = new Scanner(System.in);
         System.out.println("Press Enter to continue..");
-
         scanner.nextLine();
     }
 
@@ -115,17 +111,14 @@ public class UserInterface {
         System.out.print("Enter model: ");
         String model = scanner.nextLine();
         List<Vehicle> results = dealership.getVehiclesByMakeModel(make, model);
-        if (results.isEmpty()) {
+        if (results == null || results.isEmpty()) {
             System.out.println("No vehicles found.");
         } else {
             for (Vehicle vehicle : results) {
                 System.out.println(vehicle.getDetails());
             }
         }
-
-        Scanner scanner = new Scanner(System.in);
         System.out.println("Press Enter to continue..");
-
         scanner.nextLine();
     }
 
@@ -136,17 +129,14 @@ public class UserInterface {
         int max = scanner.nextInt();
         scanner.nextLine();
         List<Vehicle> results = dealership.getVehiclesByYear(min, max);
-        if (results.isEmpty()) {
+        if (results == null || results.isEmpty()) {
             System.out.println("No vehicles found.");
         } else {
             for (Vehicle vehicle : results) {
                 System.out.println(vehicle.getDetails());
             }
         }
-
-        Scanner scanner = new Scanner(System.in);
         System.out.println("Press Enter to continue..");
-
         scanner.nextLine();
     }
 
@@ -154,17 +144,14 @@ public class UserInterface {
         System.out.print("Enter color: ");
         String color = scanner.nextLine();
         List<Vehicle> results = dealership.getVehiclesByColor(color);
-        if (results.isEmpty()) {
+        if (results == null || results.isEmpty()) {
             System.out.println("No vehicles found.");
         } else {
             for (Vehicle vehicle : results) {
                 System.out.println(vehicle.getDetails());
             }
         }
-
-        Scanner scanner = new Scanner(System.in);
         System.out.println("Press Enter to continue..");
-
         scanner.nextLine();
     }
 
@@ -175,17 +162,14 @@ public class UserInterface {
         int max = scanner.nextInt();
         scanner.nextLine();
         List<Vehicle> results = dealership.getVehiclesByMileage(min, max);
-        if (results.isEmpty()) {
+        if (results == null || results.isEmpty()) {
             System.out.println("No vehicles found.");
         } else {
             for (Vehicle vehicle : results) {
                 System.out.println(vehicle.getDetails());
             }
         }
-
-        Scanner scanner = new Scanner(System.in);
         System.out.println("Press Enter to continue..");
-
         scanner.nextLine();
     }
 
@@ -193,17 +177,14 @@ public class UserInterface {
         System.out.print("Enter vehicle type (car, truck, SUV, van): ");
         String type = scanner.nextLine();
         List<Vehicle> results = dealership.getVehiclesByType(type);
-        if (results.isEmpty()) {
+        if (results == null || results.isEmpty()) {
             System.out.println("No vehicles found.");
         } else {
             for (Vehicle vehicle : results) {
                 System.out.println(vehicle.getDetails());
             }
         }
-
-        Scanner scanner = new Scanner(System.in);
         System.out.println("Press Enter to continue..");
-
         scanner.nextLine();
     }
 
@@ -211,7 +192,148 @@ public class UserInterface {
         for (Vehicle vehicle : dealership.getAllVehicles()) {
             System.out.println(vehicle.getDetails());
         }
+        System.out.println("Press Enter to continue..");
+        scanner.nextLine();
+    }
 
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Press 
+    public void processAddVehicleRequest() {
+        System.out.print("Enter VIN: ");
+        int vin = scanner.nextInt();
+        scanner.nextLine();
+        System.out.print("Enter year: ");
+        int year = scanner.nextInt();
+        scanner.nextLine();
+        System.out.print("Enter make: ");
+        String make = scanner.nextLine();
+        System.out.print("Enter model: ");
+        String model = scanner.nextLine();
+        System.out.print("Enter vehicle type: ");
+        String type = scanner.nextLine();
+        System.out.print("Enter color: ");
+        String color = scanner.nextLine();
+        System.out.print("Enter odometer: ");
+        int odometer = scanner.nextInt();
+        scanner.nextLine();
+        System.out.print("Enter price: ");
+        double price = scanner.nextDouble();
+        scanner.nextLine();
+
+        Vehicle vehicle = new Vehicle(vin, year, odometer, make, model, type, color, price);
+        dealership.addVehicle(vehicle);
+        DealershipFileManager.saveDealership(dealership);
+        System.out.println("Vehicle added successfully!");
+        System.out.println("Press Enter to continue..");
+        scanner.nextLine();
+    }
+
+    public void processRemoveVehicleRequest() {
+        System.out.print("Enter VIN of vehicle to remove: ");
+        int vin = scanner.nextInt();
+        scanner.nextLine();
+
+        Vehicle toRemove = null;
+        for (Vehicle v : dealership.getAllVehicles()) {
+            if (v.getVin() == vin) {
+                toRemove = v;
+                break;
+            }
+        }
+
+        if (toRemove != null) {
+            dealership.removeVehicle(toRemove);
+            DealershipFileManager.saveDealership(dealership);
+            System.out.println("Vehicle removed successfully!");
+        } else {
+            System.out.println("No vehicle found with VIN: " + vin);
+        }
+        System.out.println("Press Enter to continue..");
+        scanner.nextLine();
+    }
+
+    public void processSellLeaseVehicleRequest() {
+        System.out.print("Enter VIN of vehicle to sell/lease: ");
+        int vin = scanner.nextInt();
+        scanner.nextLine();
+
+        Vehicle selectedVehicle = null;
+        for (Vehicle v : dealership.getAllVehicles()) {
+            if (v.getVin() == vin) {
+                selectedVehicle = v;
+                break;
+            }
+        }
+
+        if (selectedVehicle == null) {
+            System.out.println("No vehicle found with VIN: " + vin);
+            return;
+        }
+
+        System.out.print("Enter date (YYYYMMDD): ");
+        String date = scanner.nextLine();
+
+        System.out.print("Enter customer name: ");
+        String customerName = scanner.nextLine();
+
+        System.out.print("Enter customer email: ");
+        String customerEmail = scanner.nextLine();
+
+        System.out.print("Sale or Lease? (S/L): ");
+        String contractType = scanner.nextLine().toUpperCase();
+
+        Contract contract;
+
+        if (contractType.equals("S")) {
+            System.out.print("Does the customer want to finance? (yes/no): ");
+            String financeInput = scanner.nextLine().toLowerCase();
+            boolean wantsFinance = financeInput.equals("yes");
+
+            contract = new SalesContract(date, customerName, customerEmail, selectedVehicle, wantsFinance);
+
+            System.out.println("\nSALE SUMMARY:");
+            System.out.printf("Vehicle Price:   $%.2f%n", selectedVehicle.getPrice());
+            System.out.printf("Sales Tax:       $%.2f%n", ((SalesContract)contract).getSalesTaxAmount());
+            System.out.printf("Recording Fee:   $%.2f%n", ((SalesContract)contract).getRecordingFee());
+            System.out.printf("Processing Fee:  $%.2f%n", ((SalesContract)contract).getProcessingFee());
+            System.out.printf("TOTAL PRICE:     $%.2f%n", contract.getTotalPrice());
+            if (wantsFinance) {
+                System.out.printf("Monthly Payment: $%.2f%n", contract.getMonthlyPayment());
+            } else {
+                System.out.println("Payment: Cash");
+            }
+
+        } else if (contractType.equals("L")) {
+            int currentYear = 2026;
+            int vehicleAge = currentYear - selectedVehicle.getYear();
+
+            if (vehicleAge > 3) {
+                System.out.println("Cannot lease a vehicle more than 3 years old.");
+                return;
+            }
+
+            contract = new LeaseContract(date, customerName, customerEmail, selectedVehicle);
+
+            System.out.println("\nLEASE SUMMARY:");
+            System.out.printf("Vehicle Price:         $%.2f%n", selectedVehicle.getPrice());
+            System.out.printf("Expected Ending Value: $%.2f%n", ((LeaseContract)contract).getExpectedEndingValue());
+            System.out.printf("Lease Fee:             $%.2f%n", ((LeaseContract)contract).getLeaseFee());
+            System.out.printf("TOTAL LEASE COST:      $%.2f%n", contract.getTotalPrice());
+            System.out.printf("Monthly Payment:       $%.2f%n", contract.getMonthlyPayment());
+
+        } else {
+            System.out.println("Invalid option. Enter S or L.");
+            return;
+        }
+
+        ContractDataManager.saveContract(contract);
+        System.out.println("\nContract saved!");
+
+        dealership.removeVehicle(selectedVehicle);
+        DealershipFileManager.saveDealership(dealership);
+        System.out.println("Vehicle removed from inventory.");
+
+        System.out.println("Press Enter to continue..");
+        scanner.nextLine();
+    }
+}
+
 
